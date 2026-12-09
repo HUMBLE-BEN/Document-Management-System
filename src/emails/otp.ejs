@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <title>
+        <%= purpose==='password reset' ? 'Reset your password' : 'Verify your email' %> | DocuVault
+    </title>
+</head>
+
+<body
+    style="margin: 0; padding: 0; background-color: #f3f5f9; font-family: Arial, Helvetica, sans-serif; color: #182230;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+        style="background-color: #f3f5f9;">
+        <tr>
+            <td align="center" style="padding: 36px 16px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                    style="max-width: 560px; background-color: #ffffff; border: 1px solid #e4e8ef; border-radius: 12px;">
+                    <tr>
+                        <td style="padding: 28px 32px 20px; border-bottom: 1px solid #edf0f4;">
+                            <p style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #173b73;">
+                                DocuVault</p>
+                            <p style="margin: 4px 0 0; font-size: 12px; line-height: 18px; color: #687386;">Your
+                                documents, securely managed</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 32px;">
+                            <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 32px; color: #182230;">
+                                <%= purpose==='password reset' ? 'Reset your password' : 'Verify your email address' %>
+                            </h1>
+                            <p style="margin: 0 0 20px; font-size: 15px; line-height: 24px; color: #465264;">
+                                Hello<% if (typeof name !=='undefined' && name) { %>
+                                    <%= name %>
+                                        <% } %>,
+                            </p>
+                            <p style="margin: 0 0 24px; font-size: 15px; line-height: 24px; color: #465264;">
+                                <% if (purpose==='password reset' ) { %>
+                                    Use the verification code below to continue resetting your DocuVault password.
+                                    <% } else { %>
+                                        Use the verification code below to confirm your email address and secure your
+                                        DocuVault account.
+                                        <% } %>
+                            </p>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td align="center"
+                                        style="padding: 20px 12px; background-color: #f3f6fb; border: 1px solid #e4eaf3; border-radius: 8px;">
+                                        <p
+                                            style="margin: 0 0 8px; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #687386;">
+                                            Your verification code</p>
+                                        <p
+                                            style="margin: 0; font-family: 'Courier New', Courier, monospace; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: 8px; color: #173b73;">
+                                            <%= otp %>
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin: 20px 0 0; font-size: 14px; line-height: 22px; color: #465264;">
+                                This code expires in <strong>
+                                    <%= expiresInMinutes %> minutes
+                                </strong>. For your security, do not share it with anyone.
+                            </p>
+                            <p style="margin: 20px 0 0; font-size: 13px; line-height: 21px; color: #687386;">
+                                If you did not request this code, you can safely ignore this email.
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 18px 32px; border-top: 1px solid #edf0f4;">
+                            <p style="margin: 0; font-size: 12px; line-height: 18px; color: #7a8493;">© <%= new
+                                    Date().getFullYear() %> DocuVault</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>
