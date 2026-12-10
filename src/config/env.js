@@ -5,6 +5,9 @@ config();
 const ENV = {
     PORT: process.env.PORT || 4000,
     MONGODB_URL: process.env.MONGODB_URL,
+    DNS_SERVERS: process.env.DNS_SERVERS
+        ? process.env.DNS_SERVERS.split(",").map((server) => server.trim()).filter(Boolean)
+        : [],
 
 
     brevoApiKey: process.env.BREVO_API_KEY,
@@ -14,6 +17,25 @@ const ENV = {
 
     otpResendCoolDown: parseInt(process.env.OTP_RESEND_COOLDOWN || 10),
     otpMaxAttempt: parseInt(process.env.OTP_MAX_ATTEMPTS || 10),
+
+
+    jwt_access_secret: process.env.JWT_ACCESS_SECRET || "DocuVault",
+    jwt_refresh_secret: process.env.JWT_REFRESH_SECRET,
+    // jsonwebtoken accepts durations such as "15m" or numeric seconds.
+    jwt_access_expires: (process.env.JWT_ACCESS_EXPIRES_IN || "15m").trim(),
+    // Keep the refresh lifetime in days for the cookie maxAge calculation.
+    refresh_token_expires: parseInt(
+        (process.env.JWT_REFRESH_EXPIRES_IN || "30d").trim(),
+        10
+    ),
+
+
+    // cookie parser
+    node_evn: process.env.NODE_ENV || "development",
+    cookie_secure: process.env.COOKIE_SECURE === "FALSE" ||
+        process.env.NODE_ENV === "production",
+    cookie_same_site: process.env.COOKIE_SAME_SITE || "lax",
+
 };
 
 module.exports = ENV;

@@ -5,7 +5,7 @@ const ENV = require("../config/env");
 
 
 const sendOtpEmail = async ({ to, otp, purpose }) => {
-    const isReset = purpose === "Password_Reset";
+    const isReset = purpose === "Password_Reset" || purpose === "reset_password";
     const subject = isReset ? "Reset your password" : "Email Verification";
     const message = isReset ? "please used this code below to reset your password" : "please used this code below to verify your email";
 

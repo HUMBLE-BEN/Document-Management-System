@@ -21,6 +21,7 @@
     "express": "^5.3.0",
     "helmet": "^8.3.0",
     "joi": "^18.3.2",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.1",
     "nodemon": "^3.1.14",
     "otp-generator": "^4.0.1"

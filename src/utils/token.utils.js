@@ -1,7 +1,8 @@
 const ENV = require("../config/env")
+const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt")
 const crypto = require("crypto");
-const { updateMany } = require("../models/auth.model");
+
 
 const generateAccessToken = (payLoad) => {
     return jwt.sign(payLoad, ENV.jwt_access_secret, {
@@ -29,10 +30,18 @@ const hashToken = (token) => {
     return crypto.createHash("sha256").update(token).digest("hex")
 }
 
+const getRefreshTokenCookieOptions = () => ({
+    httpOnly: true,
+    secure: ENV.cookie_secure,
+    sameSite: ENV.cookie_same_site,
+    maxAge: ENV.refresh_token_expires * 24 * 60 * 60 * 1000,
+    path: '/auth/api'
+})
 
 module.exports = {
     generateAccessToken,
     verifiedAccessToken,
     generateRefreshToken,
     hashToken,
+    getRefreshTokenCookieOptions
 }

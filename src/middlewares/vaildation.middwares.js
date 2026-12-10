@@ -10,7 +10,9 @@ const authRequestSchema = {
         userName: joi.string().required().min(3).max(50).trim(),
         password: joi.string().required().min(8).max(32),
         email: joi.string().trim().lowercase().required().email(),
-        phoneNumber: joi.string().required()
+        phoneNumber: joi.string().trim().pattern(/^\+?[0-9]{10,15}$/).required().messages({
+            "string.pattern.base": "Phone number must contain 10 to 15 digits, optionally prefixed by +",
+        })
     }),
 
     signIn: joi.object({
@@ -29,17 +31,14 @@ const authRequestSchema = {
 
     resetPassword: joi.object({
         email: joi.string().trim().lowercase().required().email(),
-        otp: joi.string().required().min(6).max(6),
+        otp: joi.string().required().pattern(/^\d{6}$/).messages({ "string.pattern.base": "OTP must be exactly 6 digits" }),
         newPassword: joi.string().required().min(8).max(32),
     }),
 
 
-    forgotPassword:
-        joi.object({
-            email: joi.string().trim().lowercase().required().email(),
-            otp: joi.string().required().min(6).max(6),
-            newPassword: joi.string().required().min(8).max(32),
-        }),
+    forgotPassword: joi.object({
+        email: joi.string().trim().lowercase().required().email(),
+    }),
 
 }
 

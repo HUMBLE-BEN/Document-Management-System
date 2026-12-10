@@ -4,15 +4,23 @@ const Router = require("./src/routes/auth.route")
 const cors = require("cors")
 const helmet = require("helmet")
 const ENV = require("./src/config/env")
+const cookieParser = require("cookie-parser")
 
 
 const app = express();
 
 
 app.use(helmet())
-app.use(cors())
+app.use(cors({
+    origin(origin, callback) {
+        // Requests without an Origin header include command-line clients and server-to-server calls.
+        return callback(null, !origin || ENV.corsOrigins.includes(origin));
+    },
+    credentials: true,
+}))
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 app.use("/auth/api", Router)
 
@@ -30,4 +38,7 @@ const startServer = async () => {
     })
 }
 
-startServer()
+startServer().catch((error) => {
+    console.error("Server startup failed:", error.message);
+    process.exitCode = 1;
+});
