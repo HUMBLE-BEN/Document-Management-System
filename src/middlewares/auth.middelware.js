@@ -10,7 +10,7 @@ const authenticateToken = async (req, res, next) => {
         if (typeof authHeader !== "string" || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
-                messsage: error.message || " Access token is missing or malformed"
+                message: "Access token is missing or malformed.",
             })
         }
         const token = authHeader.slice("Bearer ".length).trim()
@@ -18,7 +18,7 @@ const authenticateToken = async (req, res, next) => {
         if (!token) {
             return res.status(401).json({
                 success: false,
-                messsage: error.message || " Access token not found"
+                message: "Access token was not provided.",
             })
         }
         let decodedToken;
@@ -34,6 +34,13 @@ const authenticateToken = async (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 message: "Access Token is invalid",
+            });
+        }
+
+        if (!decodedToken || typeof decodedToken !== "object" || !decodedToken.sub) {
+            return res.status(401).json({
+                success: false,
+                message: "Access token is invalid.",
             });
         }
 
@@ -54,6 +61,7 @@ const authenticateToken = async (req, res, next) => {
 
             })
         }
+
         req.user = user;
         req.auth = decodedToken;
 

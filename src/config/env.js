@@ -36,6 +36,14 @@ const ENV = {
         process.env.NODE_ENV === "production",
     cookie_same_site: process.env.COOKIE_SAME_SITE || "lax",
 
+
+
+
+
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    cloud_api_key: process.env.CLOUDINARY_API_KEY,
+    cloud_api_secret: process.env.CLOUDINARY_SECRET_KEY,
+
 };
 
 module.exports = ENV;

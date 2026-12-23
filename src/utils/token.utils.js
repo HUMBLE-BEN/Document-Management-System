@@ -12,9 +12,9 @@ const generateAccessToken = (payLoad) => {
 }
 
 const verifiedAccessToken = (token) => {
-    jwt.verify(token, ENV.jwt_access_secret, {
-        expiresIn: ENV.jwt_access_expires
-    })
+    return jwt.verify(token, ENV.jwt_access_secret, {
+        algorithms: ["HS256"],
+    });
 }
 
 

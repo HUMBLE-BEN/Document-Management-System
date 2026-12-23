@@ -1,6 +1,7 @@
 const express = require("express")
 const connectDb = require("./src/config/db")
-const Router = require("./src/routes/auth.route")
+const authRouter = require("./src/routes/auth.route")
+const folderRouter = require("./src/routes/folder.router")
 const cors = require("cors")
 const helmet = require("helmet")
 const ENV = require("./src/config/env")
@@ -22,7 +23,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-app.use("/auth/api", Router)
+app.use("/auth/api", authRouter)
+app.use("/folder/api", folderRouter)
 
 
 

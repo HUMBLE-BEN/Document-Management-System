@@ -2,6 +2,7 @@ const ENV = require("../config/env")
 const User = require("../models/auth.model")
 const generateOtp = require("../utils/otp.utils")
 const { sendOtpEmail } = require("../utils/utils.emailSetup")
+const { ensureDefaultFolders } = require("../utils/folder.utils");
 const { generateAccessToken, generateRefreshToken, hashToken, getRefreshTokenCookieOptions } = require("../utils/token.utils")
 const bcrypt = require("bcrypt")
 
@@ -10,76 +11,78 @@ const getOtpExpiryDate = () => new Date(Date.now() + (Number(ENV.otpExpireTime |
 
 const signUp = async (req, res) => {
     try {
-        const { userName, email, phoneNumber, password } = req.body;
+        const { userName, phoneNumber, password } = req.body;
+        const email = req.body.email.toLowerCase().trim();
 
-        const existingUser = await User.findOne({ $or: [{ email }, { password }], });
+        const existingUser = await User.findOne({ email });
 
         if (existingUser) {
             if (existingUser.isVerified) {
-                return res.status(403).json({
+                return res.status(409).json({
                     success: false,
-                    message: "this user is already exist please sign in",
-                })
-
+                    message: "This user already exists, please sign in",
+                });
             }
-            existingUser.pssaword = await bcrypt.hash(password, 10);
+
+            existingUser.password = await bcrypt.hash(password, 10);
             if (userName) existingUser.userName = userName;
             if (phoneNumber) existingUser.phoneNumber = phoneNumber;
 
-            const plainOtp = generateOtp()
-            existingUser.otp = plainOtp;
+            const plainOtp = generateOtp();
+            existingUser.otp = await bcrypt.hash(plainOtp, 10);
             existingUser.otpExpireAt = getOtpExpiryDate();
             existingUser.otpCreatedAt = new Date();
 
-
-            await existingUser.save()
+            await existingUser.save();
             await sendOtpEmail({
                 to: existingUser.email,
                 otp: plainOtp,
                 purpose: "Verify your email",
+            });
+            await ensureDefaultFolders(newUser._id);
 
-            })
             return res.status(200).json({
                 success: true,
-                message: "unverify account found, otp has been send to your email for verification",
-                email: email.existingUser,
-            })
+                message: "Unverified account found, OTP has been sent to your email",
+                email: existingUser.email,
+            });
         }
-        const hashPassword = await bcrypt.hash(password, 10)
-        const plainOtp = generateOtp()
+
+        const hashPassword = await bcrypt.hash(password, 10);
+        const plainOtp = generateOtp();
 
         const newUser = await User.create({
+
             userName,
             email,
             phoneNumber,
             password: hashPassword,
-            otp: plainOtp,
+            otp: await bcrypt.hash(plainOtp, 10),
             otpExpireAt: getOtpExpiryDate(),
             otpCreatedAt: new Date(),
             isVerified: false,
-
         });
+        await ensureDefaultFolders(newUser._id);
+
         await sendOtpEmail({
             to: newUser.email,
             otp: plainOtp,
-            purpose: "Verify your email"
+            purpose: "Verify your email",
         });
-        return res.status(200).json({
-            success: true,
-            message: "sign up successful  Otp has sent to your email for verification",
-            email: email.newUser,
-        })
 
+        return res.status(201).json({
+            success: true,
+            message: "Sign up successful, OTP has been sent to your email",
+            email: newUser.email,
+        });
     } catch (error) {
-        console.error("[SIGN_UP_CONTROLLER_ERROR]");
+        console.error("[SIGN_UP_CONTROLLER_ERROR]", error);
         return res.status(500).json({
             success: false,
-            message: error.message || "email verification failed",
-        })
-
+            message: "Sign up failed, please try again",
+        });
     }
-}
-
+};
 const emailVerification = async (req, res) => {
     try {
         const { email, otp } = req.body
@@ -199,23 +202,16 @@ const userSignIn = async (req, res) => {
     try {
         const { email, password } = req.body
         const user = await User.findOne({ email })
-        if (!user) {
-            return res.status(404).json({
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({
                 success: false,
-                message: error.message || "user not found",
-            })
-        }
-        const isMatch = await bcrypt.compare(password, user.password)
-        if (!isMatch) {
-            return res.status(409).json({
-                success: false,
-                message: error.message || "invalid credential please check your email or password",
+                message: "Invalid email or password.",
             })
         }
         if (!user.isVerified) {
-            return res.status(409).json({
+            return res.status(403).json({
                 success: false,
-                message: error.message || "this account is not verified please check your email to verified your account",
+                message: "Please verify your email before signing in.",
                 isVerified: false,
             })
         }
@@ -246,7 +242,7 @@ const userSignIn = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("[userSignIn_controller_error]")
+        console.error("[userSignIn_controller_error]", error.message)
         return res.status(500).json({
             success: false,
             message: error.message || "sign in  failed",
