@@ -102,10 +102,8 @@ const emailVerification = async (req, res) => {
             })
         }
         const submittedOtp = String(otp).trim();
-        const storedOtp = verifyUser.otp == null ? "" : String(verifyUser.otp).trim();
-        const otpMatches = storedOtp === submittedOtp ||
-            (/^\d{6}$/.test(submittedOtp) && /^\d+$/.test(storedOtp) && Number(storedOtp) === Number(submittedOtp));
-        if (!storedOtp || !otpMatches) {
+        const otpMatches = Boolean(verifyUser.otp) && await bcrypt.compare(submittedOtp, verifyUser.otp);
+        if (!otpMatches) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid OTP.",
@@ -147,7 +145,7 @@ const otpResend = async (req, res) => {
     try {
         const { email } = req.body
 
-        const user = await User.findOne({ email })
+        const user = await User.findOne({ email }).select("+otpCreatedAt")
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -172,7 +170,7 @@ const otpResend = async (req, res) => {
             });
         }
         const plainOtp = generateOtp()
-        user.otp = plainOtp
+        user.otp = await bcrypt.hash(plainOtp, 10);
         user.otpCreatedAt = new Date();
         user.otpExpireAt = getOtpExpiryDate();
 
@@ -382,7 +380,7 @@ const forgotPassword = async (req, res) => {
 
         if (user) {
             const plainOtp = generateOtp()
-            user.otp = plainOtp,
+            user.otp = await bcrypt.hash(plainOtp, 10),
                 user.otpExpireAt = new Date(Date.now() + ENV.otpExpireTime * 60 * 1000)
 
             await user.save()
@@ -412,7 +410,7 @@ const resetPassword = async (req, res) => {
     try {
         const { email, otp, newPassword } = req.body
 
-        const user = await User.findOne({ email })
+        const user = await User.findOne({ email }).select("+otp +otpExpireAt")
 
         if (!user) {
             return res.status(404).json({
@@ -426,7 +424,9 @@ const resetPassword = async (req, res) => {
                 message: "this email is nit verified",
             })
         }
-        if (user.otp !== otp) {
+        const submittedOtp = String(otp).trim();
+        const otpMatches = Boolean(user.otp) && await bcrypt.compare(submittedOtp, user.otp);
+        if (!otpMatches) {
             return res.status(403).json({
                 success: false,
                 message: "invaild otp please enter correct otp",

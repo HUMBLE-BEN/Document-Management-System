@@ -44,6 +44,20 @@ const ENV = {
     cloud_api_key: process.env.CLOUDINARY_API_KEY,
     cloud_api_secret: process.env.CLOUDINARY_SECRET_KEY,
 
+    //encrypted master key by crypto
+    encryption_master_key: process.env.ENCRYPTION_MASTER_KEY,
+    encryption_algo: (process.env.ENCRYPTION_ALGO || "aes-256-gcm")
+        .trim()
+        .replace(/[\"',]/g, ""),
+
+    server_link_ttl_seconds: process.env.SERVER_LINK_TTL_SECONDS,
+    object_id: process.env.OBJECT_ID,
+    previewable: (process.env.PREVIEWABLE || "application/pdf,image/jpeg,image/png")
+        .split(",")
+        .map((type) => type.replace(/[\"'\[\];]/g, "").trim().toLowerCase())
+        .filter(Boolean)
+
+
 };
 
 module.exports = ENV;

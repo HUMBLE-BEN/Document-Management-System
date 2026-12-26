@@ -1,4 +1,4 @@
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 
 exports.uploadLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
