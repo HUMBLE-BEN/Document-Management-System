@@ -9,4 +9,4 @@ const authorizeAdmin = (req, res, next) => {
 }
 
 
-module.exports = authorizeAdmin
+module.exports = authorizeAdmin;

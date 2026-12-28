@@ -39,7 +39,7 @@ const signUp = async (req, res) => {
                 otp: plainOtp,
                 purpose: "Verify your email",
             });
-            await ensureDefaultFolders(newUser._id);
+            await ensureDefaultFolders(existingUser._id);
 
             return res.status(200).json({
                 success: true,

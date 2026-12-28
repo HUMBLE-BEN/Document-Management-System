@@ -61,8 +61,15 @@ const authenticateToken = async (req, res, next) => {
 
             })
         }
+        await User.findById(decodedToken.id).select("role");
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Account no longer exists"
+            });
+        }
 
-        req.user = user;
+        req.user = { id: user._id.toString(), role: user.role }
         req.auth = decodedToken;
 
         return next();
